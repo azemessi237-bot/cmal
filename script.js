@@ -2229,18 +2229,18 @@ function sendMessage() {
   const loading = addMessage("CmAl düşünüyor...", "bot");
   try {
     const response = CmAl.reply(text);
-    loading.textContent = response;
+    if (loading) loading.textContent = response;
     conversationHistory.push({ role: "user", content: text });
     conversationHistory.push({ role: "assistant", content: response });
     conversationHistory = conversationHistory.slice(-30);
     CmAl.saveMemory(text, response);
   } catch (error) {
     console.error("CmAl error:", error);
-    loading.textContent = "Bir hata oluştu. Tekrar deneyebilirsin.";
+    if (loading) loading.textContent = "Bir hata oluştu. Tekrar deneyebilirsin.";
+  } finally {
+    isSending = false;
+    input.focus();
   }
-
-  isSending = false;
-  input.focus();
 }
 
 function newChat() {
@@ -2256,7 +2256,10 @@ function newChat() {
   `;
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function initCmAlUI() {
+  if (window.__cmalInitialized) return;
+  window.__cmalInitialized = true;
+
   const input = document.getElementById("msg");
   const sendButton = document.getElementById("send");
   if (input) {
@@ -2270,5 +2273,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (sendButton) sendButton.addEventListener("click", sendMessage);
   CmAl.initIndex();
   console.log("CmAl 6.0 hazır.");
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initCmAlUI);
+} else {
+  initCmAlUI();
+}
 ```
