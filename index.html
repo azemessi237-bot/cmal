@@ -1,175 +1,233 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ffffff">
-  <title>CmAl AI</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #ffffff;
-      color: #171717;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    header {
-      height: 64px;
-      padding: 0 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #eeeeee;
-    }
-
-    .logo {
-      font-size: 25px;
-      font-weight: 800;
-      letter-spacing: -1.5px;
-    }
-
-    .logo span {
-      color: #777;
-    }
-
-    .new-chat {
-      border: 1px solid #e5e5e5;
-      background: white;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    #chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 22px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    #welcome {
-      margin: auto;
-      text-align: center;
-      max-width: 300px;
-    }
-
-    #welcome h1 {
-      font-size: 36px;
-      letter-spacing: -2px;
-      margin-bottom: 8px;
-    }
-
-    #welcome p {
-      color: #888;
-      font-size: 15px;
-    }
-
-    .message {
-      max-width: 88%;
-      padding: 13px 16px;
-      border-radius: 17px;
-      line-height: 1.55;
-      font-size: 15px;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .user {
-      align-self: flex-end;
-      background: #171717;
-      color: white;
-      border-bottom-right-radius: 5px;
-    }
-
-    .bot {
-      align-self: flex-start;
-      background: #f3f3f3;
-      color: #171717;
-      border-bottom-left-radius: 5px;
-    }
-
-    footer {
-      padding: 12px 14px max(16px, env(safe-area-inset-bottom));
-      border-top: 1px solid #eeeeee;
-      background: white;
-    }
-
-    .input-area {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      border: 1px solid #e5e5e5;
-      border-radius: 18px;
-      padding: 7px 8px 7px 15px;
-    }
-
-    #msg {
-      flex: 1;
-      border: none;
-      outline: none;
-      font-size: 15px;
-      min-width: 0;
-      background: transparent;
-    }
-
-    #send {
-      width: 43px;
-      height: 43px;
-      border: none;
-      border-radius: 13px;
-      background: #171717;
-      color: white;
-      font-size: 20px;
-      cursor: pointer;
-    }
-
-    .status {
-      text-align: center;
-      color: #999;
-      font-size: 11px;
-      padding-top: 9px;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050b18" />
+  <title>eCoin Hub | eFootball Ödül Merkezi</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
-
 <body>
 
-<header>
-  <div class="logo">CmAl<span> AI</span></div>
-  <button class="new-chat" onclick="newChat()">+ Yeni sohbet</button>
-</header>
+  <!-- ÜST BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo"><i class="fa-solid fa-futbol"></i></div>
+      <div>
+        <h1>eCoin<span>Hub</span></h1>
+        <p class="subtitle">myClub Ödül Merkezi</p>
+      </div>
+    </div>
+    <div class="coin-pill">
+      <i class="fa-solid fa-coins"></i>
+      <span id="headerCoins">0</span>
+    </div>
+  </header>
 
-<main id="chat">
-  <div id="welcome">
-    <h1>Merhaba.</h1>
-    <p>Ben CmAl. Bugün sana nasıl yardımcı olabilirim?</p>
+  <!-- BİLDİRİM TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ANA İÇERİK -->
+  <main class="container">
+
+    <!-- 1. ANA SAYFA -->
+    <section id="tab-home" class="tab-content active">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <span class="label">TOPLAM JETON BAKİYEN</span>
+            <div class="big-balance">
+              <i class="fa-solid fa-coins gold"></i>
+              <span id="homeCoins">0</span>
+            </div>
+          </div>
+          <div class="streak-badge">
+            <i class="fa-solid fa-fire"></i>
+            <span id="streakCount">0</span> Gün
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-info">
+            <span>Hedef: 100 myClub Coin</span>
+            <span id="goalPercent">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div id="goalBar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GÜNLÜK GİRİŞ SERİSİ -->
+      <div class="section-title">
+        <h2><i class="fa-solid fa-calendar-check"></i> Günlük Giriş Serisi</h2>
+      </div>
+      <div class="daily-grid" id="dailyGrid"></div>
+      <button id="claimDailyBtn" class="btn-primary full" onclick="claimDaily()">
+        Günlük Bonusunu Al (+25 Jeton)
+      </button>
+
+      <!-- HIZLI ERİŞİM -->
+      <div class="section-title">
+        <h2><i class="fa-solid fa-bolt"></i> Hızlı Kazan</h2>
+      </div>
+      <div class="quick-grid">
+        <div class="quick-card" onclick="switchTab('tasks')">
+          <div class="q-icon blue"><i class="fa-solid fa-brain"></i></div>
+          <h3>eFootball Quiz</h3>
+          <p>Doğru bil, +15 jeton kap</p>
+        </div>
+        <div class="quick-card" onclick="switchTab('tasks')">
+          <div class="q-icon gold"><i class="fa-solid fa-dharmachakra"></i></div>
+          <h3>Şans Çarkı</h3>
+          <p>Günde 1 kez çevir</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GÖREVLER -->
+    <section id="tab-tasks" class="tab-content">
+      <div class="section-title">
+        <h2><i class="fa-solid fa-list-check"></i> Görevler & Mini Oyunlar</h2>
+      </div>
+
+      <!-- ŞANS ÇARKI -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3><i class="fa-solid fa-dharmachakra gold"></i> Günlük Şans Çarkı</h3>
+            <p class="muted">Her gün 5 ile 50 arası rastgele jeton kazan!</p>
+          </div>
+          <span class="reward-tag">+5 / +50</span>
+        </div>
+        <div class="wheel-box">
+          <div id="wheelResult" class="wheel-result">?</div>
+          <button id="spinBtn" class="btn-gold" onclick="spinWheel()">
+            <i class="fa-solid fa-rotate"></i> Çarkı Çevir
+          </button>
+        </div>
+      </div>
+
+      <!-- EFOOTBALL QUIZ -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3><i class="fa-solid fa-circle-question blue"></i> eFootball Bilgi Testi</h3>
+            <p class="muted">Günün sorusunu doğru bil, anında jeton kazan.</p>
+          </div>
+          <span class="reward-tag">+20 Jeton</span>
+        </div>
+        <div id="quizArea">
+          <p id="quizQuestion" class="quiz-q"></p>
+          <div id="quizOptions" class="quiz-options"></div>
+        </div>
+      </div>
+
+      <!-- SOSYAL GÖREVLER -->
+      <div class="section-title">
+        <h2><i class="fa-solid fa-share-nodes"></i> Sosyal Görevler</h2>
+      </div>
+      <div id="socialTasksList" class="task-list"></div>
+    </section>
+
+    <!-- 3. MAĞAZA (MYCLUB COIN) -->
+    <section id="tab-shop" class="tab-content">
+      <div class="section-title">
+        <h2><i class="fa-solid fa-store"></i> myClub Coin Mağazası</h2>
+        <p class="muted">Talebin yönetici tarafından kontrol edilip manuel teslim edilir.</p>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </section>
+
+    <!-- 4. PROFİL & TALEPLERİM -->
+    <section id="tab-profile" class="tab-content">
+      <div class="profile-card">
+        <div class="avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+        <div>
+          <h3>Oyuncu Hesabı</h3>
+          <p class="muted">ID: <span id="userRefCode">EF-0000</span></p>
+        </div>
+      </div>
+
+      <!-- DAVET ET -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3><i class="fa-solid fa-user-plus blue"></i> Arkadaşını Davet Et</h3>
+            <p class="muted">Her davet için +100 jeton bonusu (v1 demo).</p>
+          </div>
+        </div>
+        <div class="ref-box">
+          <input type="text" id="refInput" readonly value="EF-8421" />
+          <button class="btn-primary" onclick="copyRef()">Kopyala</button>
+        </div>
+      </div>
+
+      <!-- ÖDÜL TALEPLERİM -->
+      <div class="section-title">
+        <h2><i class="fa-solid fa-clock-rotate-left"></i> Ödül Taleplerim</h2>
+      </div>
+      <div id="myRequestsList" class="request-list"></div>
+
+      <!-- GİZLİ YÖNETİCİ PANELİ GİRİŞİ -->
+      <div class="admin-entry">
+        <button class="btn-ghost" onclick="openAdminModal()">
+          <i class="fa-solid fa-shield-halved"></i> Yönetici (Admin) Paneli
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. ADMIN PANELİ -->
+    <section id="tab-admin" class="tab-content">
+      <div class="section-title admin-header">
+        <h2><i class="fa-solid fa-shield-halved gold"></i> Admin Talep Yönetimi</h2>
+        <button class="btn-ghost small" onclick="switchTab('profile')">Çıkış</button>
+      </div>
+      <p class="muted" style="margin-bottom: 12px;">
+        Gelen myClub Coin taleplerini buradan <b>Teslim Edildi</b> veya <b>Reddet</b> olarak güncelleyebilirsin.
+      </p>
+      <div id="adminRequestsList" class="request-list"></div>
+    </section>
+
+  </main>
+
+  <!-- ÖDÜL TALEP MODAL -->
+  <div id="redeemModal" class="modal hidden">
+    <div class="modal-box">
+      <h3><i class="fa-solid fa-gem gold"></i> Ödül Talebi Oluştur</h3>
+      <p id="modalPackageInfo" class="muted"></p>
+      <label for="playerGameId">eFootball Kullanıcı ID / E-Posta</label>
+      <input type="text" id="playerGameId" placeholder="Örn: ASDF-123-456-789" />
+      <label for="playerNote">Teslimat Notu (İsteğe bağlı)</label>
+      <input type="text" id="playerNote" placeholder="Örn: Google Play kodu veya direkt ID" />
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal()">Vazgeç</button>
+        <button class="btn-primary" onclick="confirmRedeem()">Talebi Gönder</button>
+      </div>
+    </div>
   </div>
-</main>
 
-<footer>
-  <div class="input-area">
-    <input id="msg" type="text"
-      placeholder="CmAl'a mesaj gönder..."
-      autocomplete="off">
-    <button id="send" onclick="sendMessage()">↑</button>
-  </div>
-  <div class="status">CmAl AI · Yapay zekâ asistanı</div>
-</footer>
+  <!-- ALT MENÜ -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+      <i class="fa-solid fa-house"></i>
+      <span>Ana Sayfa</span>
+    </button>
+    <button class="nav-item" data-tab="tasks" onclick="switchTab('tasks')">
+      <i class="fa-solid fa-list-check"></i>
+      <span>Görevler</span>
+    </button>
+    <button class="nav-item" data-tab="shop" onclick="switchTab('shop')">
+      <i class="fa-solid fa-store"></i>
+      <span>Mağaza</span>
+    </button>
+    <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">
+      <i class="fa-solid fa-user"></i>
+      <span>Profil</span>
+    </button>
+  </nav>
 
-<script src="https://js.puter.com/v2/"></script>
-<script src="./script.js"></script>
-
+  <script src="script.js"></script>
 </body>
 </html>
